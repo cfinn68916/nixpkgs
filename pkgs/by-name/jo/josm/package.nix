@@ -6,7 +6,8 @@
   gtk3,
   makeWrapper,
   unzip,
-  jre,
+  jdk,
+  jogl,
   libxxf86vm,
   extraJavaOpts ? "-Djosm.restart=true -Djava.net.useSystemProxies=true",
 }:
@@ -42,7 +43,10 @@ stdenv.mkDerivation {
   dontUnpack = true;
 
   nativeBuildInputs = [ makeWrapper ];
-  buildInputs = lib.optionals (!stdenv.hostPlatform.isDarwin) [ jre ];
+  buildInputs = lib.optionals (!stdenv.hostPlatform.isDarwin) [
+    jdk
+    jogl
+  ];
 
   installPhase =
     if stdenv.hostPlatform.isDarwin then
@@ -57,9 +61,14 @@ stdenv.mkDerivation {
 
         # Add libXxf86vm to path because it is needed by at least Kendzi3D plugin
         # The GTK file chooser needs the gtk3 gsettings schemas
-        makeWrapper ${jre}/bin/java $out/bin/josm \
+        makeWrapper ${jdk}/bin/java $out/bin/josm \
           --add-flags "${baseJavaOpts} ${extraJavaOpts} -jar $out/share/josm/josm.jar" \
-          --prefix LD_LIBRARY_PATH ":" '${libxxf86vm}/lib' \
+          --prefix LD_LIBRARY_PATH : "${
+            lib.makeLibraryPath [
+              libxxf86vm
+              jogl
+            ]
+          }" \
           --prefix XDG_DATA_DIRS : "${gtk3}/share/gsettings-schemas/${gtk3.name}" \
           --prefix _JAVA_AWT_WM_NONREPARENTING : 1 \
           --prefix _JAVA_OPTIONS " " "-Dawt.useSystemAAFontSettings=gasp"
