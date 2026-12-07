@@ -134,10 +134,13 @@ stdenv.mkDerivation (finalAttrs: {
   installPhase = ''
     runHook preInstall
 
-    mkdir -p $out/share/java
+    mkdir -p $out/{share/java,lib}
+    cp -v $NIX_BUILD_TOP/gluegen/build/obj/libgluegen_rt.so $out/lib/
+    cp -v $NIX_BUILD_TOP/jogl/build/lib/{libnativewindow_awt,libnativewindow_x11}.so $out/lib/
     cp -v $NIX_BUILD_TOP/gluegen/build/gluegen-rt{,-natives-linux-*}.jar $out/share/java/
     cp -v $NIX_BUILD_TOP/jogl/build/jar/jogl-all{,-natives-linux-*}.jar  $out/share/java/
     cp -v $NIX_BUILD_TOP/jogl/build/nativewindow/nativewindow{,-awt,-natives-linux-*,-os-drm,-os-x11}.jar  $out/share/java/
+    chmod 755 -R $out/{lib/,share/java/}
 
     runHook postInstall
   '';
